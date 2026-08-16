@@ -72,6 +72,25 @@ def test_equal_consecutive_dates_are_allowed():
     assert len(outcome.skipped) == 0
 
 
+def test_nan_and_infinite_amounts_are_rejected():
+    # Найдено независимым аудитом (сессия 2): "nan"/"inf"/переполнение
+    # проходили "<= 0" (сравнение с NaN всегда False) и роняли сериализацию
+    # отчёта в JSON на 500. Три отдельных строки — три разных способа
+    # получить нефинитное число.
+    csv_text = (
+        HEADER
+        + "X003,2026-01-10,,,,2026-01-15,Иванов,ads,nan\n"
+        + "X004,2026-01-10,,,,2026-01-15,Иванов,ads,inf\n"
+        + "X005,2026-01-10,,,,2026-01-15,Иванов,ads,1e400\n"
+    )
+    outcome, records = parse_csv(csv_text)
+
+    assert outcome.valid_rows == 0
+    assert len(records) == 0
+    assert len(outcome.skipped) == 3
+    assert all("не удалось разобрать как число" in s.reason for s in outcome.skipped)
+
+
 def test_missing_required_column_rejects_whole_file():
     outcome, records = parse_csv(_read("missing_columns.csv"))
 

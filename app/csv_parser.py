@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import csv
 import io
+import math
 from datetime import date
 
 from app.models import MerchantRecord, SkippedRow, UploadOutcome
@@ -27,7 +28,15 @@ def _parse_date(raw: str) -> date:
 
 def _parse_amount(raw: str) -> float:
     normalized = raw.strip().replace(",", ".")
-    return float(normalized)
+    value = float(normalized)
+    if not math.isfinite(value):
+        # float("nan") / float("inf") / переполнение ("1e400" -> inf) не
+        # бросают ValueError сами по себе, а "<= 0" их не ловит (сравнение
+        # с NaN всегда False) — без этой проверки такая строка проходит
+        # валидацию и роняет сериализацию отчёта в JSON. Найдено независимым
+        # аудитом в сессии 2.
+        raise ValueError(f"not a finite number: {raw!r}")
+    return value
 
 
 def _check_dates_in_order(dates: dict[str, date | None]) -> str | None:
