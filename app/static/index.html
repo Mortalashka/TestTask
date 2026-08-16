@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Анализ воронки</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header>
+    <h1>Анализ клиентской воронки</h1>
+    <p>Обращение → регистрация → KYC → модерация → первый платёж</p>
+  </header>
+
+  <main>
+    <section class="panel">
+      <div class="upload-row">
+        <input id="file-input" type="file" accept=".csv" />
+        <button id="upload-btn">Загрузить CSV</button>
+        <span id="upload-status" class="text-dim"></span>
+      </div>
+      <div id="error-banner" class="banner error hidden" role="alert"></div>
+      <div id="skipped-banner" class="banner warn hidden">
+        <div id="skipped-summary"></div>
+        <ul id="skipped-list" class="skipped-list"></ul>
+      </div>
+    </section>
+
+    <section id="empty-state" class="panel empty-state hidden">
+      <p>Данные ещё не загружены. Загрузите CSV, чтобы увидеть воронку.</p>
+    </section>
+
+    <section id="data-state" class="panel hidden">
+      <div class="filters">
+        <label>
+          Период с
+          <input type="date" id="filter-from" />
+        </label>
+        <label>
+          по
+          <input type="date" id="filter-to" />
+        </label>
+        <label>
+          Менеджер
+          <select id="filter-manager">
+            <option value="">Все</option>
+          </select>
+        </label>
+        <button id="reset-filters">Сбросить фильтры</button>
+      </div>
+    </section>
+
+    <section id="funnel-section" class="panel hidden">
+      <h2>Воронка</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Этап</th>
+              <th>Клиентов</th>
+              <th>% от предыдущего</th>
+              <th>% от старта</th>
+            </tr>
+          </thead>
+          <tbody id="funnel-body"></tbody>
+        </table>
+      </div>
+      <p id="anomalies-note" class="text-dim"></p>
+    </section>
+
+    <section id="sources-section" class="panel hidden">
+      <h2>По источникам</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Источник</th>
+              <th>Клиентов</th>
+              <th>Оплатили</th>
+              <th>Конверсия</th>
+              <th>Оборот, $</th>
+            </tr>
+          </thead>
+          <tbody id="sources-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="timings-section" class="panel hidden">
+      <h2>Время между этапами</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Переход</th>
+              <th>Среднее, дней</th>
+              <th>Медиана, дней</th>
+              <th>Выборка</th>
+            </tr>
+          </thead>
+          <tbody id="timings-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
